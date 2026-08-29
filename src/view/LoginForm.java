@@ -40,7 +40,6 @@ public class LoginForm extends javax.swing.JFrame {
 
         passwordLabel.setText("Password:");
 
-        passwordField.setText("jPasswordField1");
         passwordField.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 passwordFieldActionPerformed(evt);
@@ -183,7 +182,7 @@ private void handleLogin(ActionEvent e) {
           //  new AdminDashboard(user).setVisible(true);
         } else if (user.getRole().equals("RECEPTIONIST")) {
             javax.swing.JOptionPane.showMessageDialog(this, "Receptionist Login Successful");
-          //  new ReceptionistDashboard(user).setVisible(true);
+            new ReceptionistDashboard(user).setVisible(true);
         }
 
     } catch (Exception ex) {
