@@ -5,6 +5,7 @@ import db.AppointmentDAO;
 import model.Bill;
 import model.Appointment;
 import java.sql.SQLException;
+import java.util.List;
 
 public class BillController {
 
@@ -55,4 +56,32 @@ public class BillController {
             throw new Exception("Failed to retrieve bill: " + e.getMessage(), e);
         }
     }
+    public List<Bill> getAllBills() throws Exception {
+        try {
+            return billDAO.getAllBills();
+        } catch (SQLException e) {
+            throw new Exception("Failed to load invoices: " + e.getMessage(), e);
+        }
+    }
+
+    public Bill getBillById(int billId) throws Exception {
+        try {
+            Bill bill = billDAO.getBillById(billId);
+            if (bill == null) {
+                throw new Exception("No invoice found with Bill ID " + billId);
+            }
+            return bill;
+        } catch (SQLException e) {
+            throw new Exception("Failed to search invoice: " + e.getMessage(), e);
+        }
+    }
+    
+    public boolean deleteBill(int billId) throws Exception {
+        try {
+            return billDAO.deleteBill(billId);
+        } catch (SQLException e) {
+            throw new Exception("Failed to delete invoice: " + e.getMessage(), e);
+        }
+    }
+    
 }

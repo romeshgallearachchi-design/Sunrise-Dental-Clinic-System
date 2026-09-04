@@ -14,13 +14,14 @@ public class DentistController {
         this.dentistDAO = new DentistDAO();
     }
 
-    public boolean addDentist(String fullName, String specialization, String contactNumber) throws Exception {
+public Dentist addDentist(String fullName, String specialization, String contactNumber) throws Exception {
         try {
             if (fullName == null || fullName.trim().isEmpty()) {
                 throw new Exception("Dentist name cannot be empty.");
             }
             Dentist dentist = new Dentist(fullName, specialization, contactNumber);
-            return dentistDAO.addDentist(dentist);
+            dentistDAO.addDentist(dentist);
+            return dentist;
 
         } catch (SQLException e) {
             throw new Exception("Failed to add dentist: " + e.getMessage(), e);
@@ -87,4 +88,51 @@ public class DentistController {
             throw new Exception("Failed to load availability: " + e.getMessage(), e);
         }
     }
+    
+    public String getFormattedAvailability(int dentistId) throws Exception {
+        try {
+            List<DentistAvailability> slots = dentistDAO.getAvailabilityByDentist(dentistId);
+
+            if (slots.isEmpty()) {
+                return "Not set";
+            }
+
+            StringBuilder sb = new StringBuilder();
+            for (DentistAvailability slot : slots) {
+                sb.append(slot.getDayOfWeek())
+                  .append(" ")
+                  .append(slot.getStartTime())
+                  .append("-")
+                  .append(slot.getEndTime())
+                  .append("; ");
+            }
+            return sb.toString().trim();
+
+        } catch (SQLException e) {
+            throw new Exception("Failed to load availability: " + e.getMessage(), e);
+        }
+    }
+    
+    public boolean deleteDentist(int dentistId) throws Exception {
+        try {
+            return dentistDAO.deleteDentist(dentistId);
+        } catch (SQLException e) {
+            throw new Exception("Cannot delete this dentist - they have existing appointments. " +
+                    "Consider setting status to Not Available instead.", e);
+        }
+    }
+    
+    public boolean replaceAvailability(int dentistId, List<DentistAvailability> newSlots) throws Exception {
+        try {
+            dentistDAO.deleteAvailabilityByDentist(dentistId);
+            for (DentistAvailability slot : newSlots) {
+                slot.setDentistId(dentistId);
+                dentistDAO.addAvailability(slot);
+            }
+            return true;
+        } catch (SQLException e) {
+            throw new Exception("Failed to save availability: " + e.getMessage(), e);
+        }
+    }
+    
 }

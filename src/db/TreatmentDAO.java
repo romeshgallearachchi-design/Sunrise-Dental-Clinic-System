@@ -48,4 +48,44 @@ public class TreatmentDAO {
             }
         }
     }
+    
+    public boolean addTreatment(Treatment t) throws SQLException {
+        String sql = "INSERT INTO treatments (treatment_name, consultation_fee, treatment_fee) VALUES (?, ?, ?)";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, t.getTreatmentName());
+            stmt.setDouble(2, t.getConsultationFee());
+            stmt.setDouble(3, t.getTreatmentFee());
+
+            return stmt.executeUpdate() > 0;
+        }
+    }
+
+    public boolean updateTreatment(Treatment t) throws SQLException {
+        String sql = "UPDATE treatments SET treatment_name = ?, consultation_fee = ?, treatment_fee = ? WHERE treatment_id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setString(1, t.getTreatmentName());
+            stmt.setDouble(2, t.getConsultationFee());
+            stmt.setDouble(3, t.getTreatmentFee());
+            stmt.setInt(4, t.getTreatmentId());
+
+            return stmt.executeUpdate() > 0;
+        }
+    }
+
+    public boolean deleteTreatment(int treatmentId) throws SQLException {
+        String sql = "DELETE FROM treatments WHERE treatment_id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, treatmentId);
+            return stmt.executeUpdate() > 0;
+        }
+    }
 }

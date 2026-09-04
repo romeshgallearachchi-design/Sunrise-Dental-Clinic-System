@@ -8,6 +8,7 @@ import model.Dentist;
 import model.Treatment;
 import model.Appointment;
 import model.User;
+import model.Bill;
 import javax.swing.table.DefaultTableModel;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -21,7 +22,7 @@ public class ReceptionistDashboard extends javax.swing.JFrame {
     private final BillController billController;
     private final TreatmentController treatmentController;
 
-public ReceptionistDashboard(User user) {
+    public ReceptionistDashboard(User user) {
         this.loggedInUser = user;
         this.dentistController = new DentistController();
         this.appointmentController = new AppointmentController();
@@ -35,12 +36,22 @@ public ReceptionistDashboard(User user) {
         loadTreatmentDropdown();
         setLocationRelativeTo(null);
     }
-private void setupTableColumns() {
+
+    private void setupTableColumns() {
         DefaultTableModel dentistModel = (DefaultTableModel) dentistTable.getModel();
-        dentistModel.setColumnIdentifiers(new String[]{"ID", "Name", "Specialization", "Contact", "Status"});
+        dentistModel.setColumnIdentifiers(new String[]{"ID", "Name", "Specialization", "Contact", "Status", "Availability"});
 
         DefaultTableModel apptModel = (DefaultTableModel) appointmentTable.getModel();
         apptModel.setColumnIdentifiers(new String[]{"Appointment No.", "Patient", "Dentist", "Treatment", "Date", "Time", "Status"});
+
+        DefaultTableModel invoiceModel = (DefaultTableModel) invoiceTable.getModel();
+        invoiceModel.setColumnIdentifiers(new String[]{"Bill ID", "Appointment No.", "Patient", "Dentist", "Treatment", "Total Amount"});
+
+        DefaultTableModel viewTreatmentModel = (DefaultTableModel) viewTreatmentTable.getModel();
+        viewTreatmentModel.setColumnIdentifiers(new String[]{"Treatment Name", "Consultation Fee", "Treatment Fee"});
+    
+    
+        dentistTable.getColumnModel().getColumn(5).setPreferredWidth(250);
     }
 
     /**
@@ -84,6 +95,25 @@ private void setupTableColumns() {
         updateStatusButton = new javax.swing.JButton();
         deleteAppointmentButton = new javax.swing.JButton();
         printBillButton = new javax.swing.JButton();
+        appointmentSearchField = new javax.swing.JTextField();
+        appointmentSearchButton = new javax.swing.JButton();
+        jLabel11 = new javax.swing.JLabel();
+        showAllAppointmentsButton = new javax.swing.JButton();
+        jPanel5 = new javax.swing.JPanel();
+        jLabel12 = new javax.swing.JLabel();
+        billSearchField = new javax.swing.JTextField();
+        billSearchButton = new javax.swing.JButton();
+        showAllBillsButton = new javax.swing.JButton();
+        jScrollPane2 = new javax.swing.JScrollPane();
+        invoiceTable = new javax.swing.JTable();
+        viewInvoiceButton = new javax.swing.JButton();
+        jPanel6 = new javax.swing.JPanel();
+        jLabel13 = new javax.swing.JLabel();
+        treatmentSearchField = new javax.swing.JTextField();
+        treatmentSearchButton = new javax.swing.JButton();
+        treatmentShowAllButton = new javax.swing.JButton();
+        jScrollPane3 = new javax.swing.JScrollPane();
+        viewTreatmentTable = new javax.swing.JTable();
         jPanel4 = new javax.swing.JPanel();
         helpButton = new javax.swing.JButton();
         logoutButton = new javax.swing.JButton();
@@ -117,7 +147,7 @@ private void setupTableColumns() {
 
             },
             new String [] {
-                "ID", "Name", "Specialization", "Contact", "Status"
+                "ID", "Name", "Specialization", "Contact", "Status", "Availability"
             }
         ));
         jScrollPane1.setViewportView(dentistTable);
@@ -128,16 +158,13 @@ private void setupTableColumns() {
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 860, Short.MAX_VALUE)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 96, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(dentistSearchField, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(dentistSearchButton)
-                        .addGap(0, 0, Short.MAX_VALUE)))
-                .addContainerGap())
+                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 96, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(dentistSearchField, javax.swing.GroupLayout.PREFERRED_SIZE, 153, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(dentistSearchButton)
+                .addContainerGap(743, Short.MAX_VALUE))
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.Alignment.TRAILING)
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -147,9 +174,8 @@ private void setupTableColumns() {
                     .addComponent(jLabel1)
                     .addComponent(dentistSearchField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(dentistSearchButton))
-                .addGap(18, 18, 18)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 453, Short.MAX_VALUE)
-                .addContainerGap())
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 547, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
         mainTabbedPane.addTab("Dentists", jPanel1);
@@ -200,9 +226,7 @@ private void setupTableColumns() {
                                         .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 97, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 86, javax.swing.GroupLayout.PREFERRED_SIZE))
                                     .addGap(33, 33, 33))
-                                .addGroup(jPanel2Layout.createSequentialGroup()
-                                    .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)))
+                                .addComponent(jLabel6, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                             .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 19, Short.MAX_VALUE)
                             .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                 .addComponent(patientAddressField, javax.swing.GroupLayout.Alignment.TRAILING)
@@ -220,7 +244,7 @@ private void setupTableColumns() {
                                 .addComponent(appointmentDateField)
                                 .addComponent(appointmentTimeField))))
                     .addComponent(formMessageLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 380, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(0, 226, Short.MAX_VALUE))
+                .addGap(0, 436, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -260,7 +284,7 @@ private void setupTableColumns() {
                 .addComponent(confirmAppointmentButton, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(formMessageLabel)
-                .addContainerGap(126, Short.MAX_VALUE))
+                .addContainerGap(148, Short.MAX_VALUE))
         );
 
         mainTabbedPane.addTab("New Appointment", jPanel2);
@@ -305,39 +329,210 @@ private void setupTableColumns() {
             }
         });
 
+        appointmentSearchField.setText("\"\"");
+
+        appointmentSearchButton.setText("Search");
+        appointmentSearchButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                appointmentSearchButtonActionPerformed(evt);
+            }
+        });
+
+        jLabel11.setText("Search Appointment ID:");
+
+        showAllAppointmentsButton.setText("Show All");
+        showAllAppointmentsButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                showAllAppointmentsButtonActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(JScrollPane2)
+            .addComponent(JScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 1082, Short.MAX_VALUE)
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 94, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 88, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(appointmentSearchField, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(statusChangeDropdown, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(statusChangeDropdown, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(updateStatusButton)
-                .addGap(18, 18, 18)
-                .addComponent(deleteAppointmentButton)
-                .addGap(18, 18, 18)
-                .addComponent(printBillButton)
-                .addContainerGap(362, Short.MAX_VALUE))
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addComponent(updateStatusButton)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(deleteAppointmentButton)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(printBillButton))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addComponent(appointmentSearchButton)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(showAllAppointmentsButton)
+                        .addGap(0, 0, Short.MAX_VALUE)))
+                .addContainerGap())
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
-                .addComponent(JScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 416, Short.MAX_VALUE)
+                .addComponent(JScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 456, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(printBillButton)
+                        .addComponent(deleteAppointmentButton))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                        .addComponent(statusChangeDropdown, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(updateStatusButton)
+                        .addComponent(jLabel9)))
+                .addGap(11, 11, 11)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel9)
-                    .addComponent(statusChangeDropdown, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(updateStatusButton)
-                    .addComponent(deleteAppointmentButton)
-                    .addComponent(printBillButton))
-                .addGap(62, 62, 62))
+                    .addComponent(jLabel11)
+                    .addComponent(appointmentSearchField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(appointmentSearchButton)
+                    .addComponent(showAllAppointmentsButton))
+                .addGap(10, 10, 10))
         );
 
         mainTabbedPane.addTab("Manage Appointments", jPanel3);
+
+        jLabel12.setText("Search Bill ID:");
+
+        billSearchButton.setText("Search");
+        billSearchButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                billSearchButtonActionPerformed(evt);
+            }
+        });
+
+        showAllBillsButton.setText("Show All");
+        showAllBillsButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                showAllBillsButtonActionPerformed(evt);
+            }
+        });
+
+        invoiceTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Bill ID", "Appointment No.", "Patient", "Dentist", "Treatment", "Total Amount"
+            }
+        ));
+        jScrollPane2.setViewportView(invoiceTable);
+
+        viewInvoiceButton.setText("View Selected Invoice");
+        viewInvoiceButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                viewInvoiceButtonActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
+        jPanel5.setLayout(jPanel5Layout);
+        jPanel5Layout.setHorizontalGroup(
+            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 1082, Short.MAX_VALUE)
+            .addGroup(jPanel5Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel12, javax.swing.GroupLayout.PREFERRED_SIZE, 77, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(billSearchField, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(billSearchButton)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(showAllBillsButton)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel5Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(viewInvoiceButton)
+                .addContainerGap())
+        );
+        jPanel5Layout.setVerticalGroup(
+            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel5Layout.createSequentialGroup()
+                .addGap(13, 13, 13)
+                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel12)
+                    .addComponent(billSearchField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(billSearchButton)
+                    .addComponent(showAllBillsButton))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 512, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(viewInvoiceButton)
+                .addContainerGap())
+        );
+
+        mainTabbedPane.addTab("Invoices", jPanel5);
+
+        jLabel13.setText("Search Treatment:");
+
+        treatmentSearchField.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                treatmentSearchFieldActionPerformed(evt);
+            }
+        });
+
+        treatmentSearchButton.setText("Search");
+        treatmentSearchButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                treatmentSearchButtonActionPerformed(evt);
+            }
+        });
+
+        treatmentShowAllButton.setText("Show All");
+        treatmentShowAllButton.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                treatmentShowAllButtonActionPerformed(evt);
+            }
+        });
+
+        viewTreatmentTable.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Treatment Name", "Consultation Fee", "Treatment Fee"
+            }
+        ));
+        jScrollPane3.setViewportView(viewTreatmentTable);
+
+        javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
+        jPanel6.setLayout(jPanel6Layout);
+        jPanel6Layout.setHorizontalGroup(
+            jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel6Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabel13, javax.swing.GroupLayout.PREFERRED_SIZE, 99, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(treatmentSearchField, javax.swing.GroupLayout.PREFERRED_SIZE, 204, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(treatmentSearchButton)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(treatmentShowAllButton)
+                .addContainerGap(607, Short.MAX_VALUE))
+            .addComponent(jScrollPane3)
+        );
+        jPanel6Layout.setVerticalGroup(
+            jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel6Layout.createSequentialGroup()
+                .addGap(18, 18, 18)
+                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(treatmentSearchField, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel13)
+                    .addComponent(treatmentSearchButton)
+                    .addComponent(treatmentShowAllButton))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 482, Short.MAX_VALUE))
+        );
+
+        mainTabbedPane.addTab("Treatments", jPanel6);
 
         jPanel4.setBackground(new java.awt.Color(0, 153, 255));
 
@@ -362,23 +557,23 @@ private void setupTableColumns() {
         jPanel4Layout.setHorizontalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel4Layout.createSequentialGroup()
-                .addGap(16, 16, 16)
+                .addContainerGap()
                 .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 231, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(helpButton)
-                .addGap(26, 26, 26)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(logoutButton)
-                .addGap(27, 27, 27))
+                .addContainerGap())
         );
         jPanel4Layout.setVerticalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel4Layout.createSequentialGroup()
-                .addGap(14, 14, 14)
+                .addContainerGap()
                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(helpButton)
                     .addComponent(logoutButton)
                     .addComponent(jLabel10))
-                .addContainerGap(15, Short.MAX_VALUE))
+                .addContainerGap(11, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -393,7 +588,7 @@ private void setupTableColumns() {
             .addGroup(layout.createSequentialGroup()
                 .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(mainTabbedPane, javax.swing.GroupLayout.PREFERRED_SIZE, 548, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(mainTabbedPane, javax.swing.GroupLayout.PREFERRED_SIZE, 570, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
         pack();
@@ -408,49 +603,93 @@ private void setupTableColumns() {
     }//GEN-LAST:event_treatmentDropdownActionPerformed
 
     private void mainTabbedPaneStateChanged(javax.swing.event.ChangeEvent evt) {//GEN-FIRST:event_mainTabbedPaneStateChanged
-       int selectedIndex = mainTabbedPane.getSelectedIndex();
-        if (selectedIndex == 1) { 
-            loadDentistDropdown();
-            loadTreatmentDropdown();
-        } else if (selectedIndex == 2) {
-            loadAppointments();
+        int selectedIndex = mainTabbedPane.getSelectedIndex();
+
+        switch (selectedIndex) {
+            case 1 -> {
+                loadDentistDropdown();
+                loadTreatmentDropdown();
+            }
+            case 2 -> loadAppointments();
+            case 3 -> loadAllInvoices();
+            case 4 -> loadViewTreatments(null);
+            default -> {
+            }
         }
+    
     }//GEN-LAST:event_mainTabbedPaneStateChanged
 
     private void dentistSearchButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_dentistSearchButtonActionPerformed
-    String keyword = dentistSearchField.getText().trim();
-    loadDentists(keyword.isEmpty() ? null : keyword);
+        String keyword = dentistSearchField.getText().trim();
+        loadDentists(keyword.isEmpty() ? null : keyword);
     }//GEN-LAST:event_dentistSearchButtonActionPerformed
 
     private void confirmAppointmentButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_confirmAppointmentButtonActionPerformed
-    handleConfirmAppointment();
+        handleConfirmAppointment();
     }//GEN-LAST:event_confirmAppointmentButtonActionPerformed
 
     private void updateStatusButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_updateStatusButtonActionPerformed
-    handleUpdateStatus();
+        handleUpdateStatus();
     }//GEN-LAST:event_updateStatusButtonActionPerformed
 
     private void deleteAppointmentButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteAppointmentButtonActionPerformed
-    handleDeleteAppointment();
+        handleDeleteAppointment();
     }//GEN-LAST:event_deleteAppointmentButtonActionPerformed
 
     private void printBillButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_printBillButtonActionPerformed
-    handlePrintBill();
+        handlePrintBill();
     }//GEN-LAST:event_printBillButtonActionPerformed
 
     private void helpButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_helpButtonActionPerformed
-    showHelpDialog();
+        showHelpDialog();
     }//GEN-LAST:event_helpButtonActionPerformed
 
     private void logoutButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_logoutButtonActionPerformed
-    handleLogout();
+        handleLogout();
     }//GEN-LAST:event_logoutButtonActionPerformed
 
     private void statusChangeDropdownActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_statusChangeDropdownActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_statusChangeDropdownActionPerformed
 
-    private void loadDentists(String keyword) {
+    private void appointmentSearchButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_appointmentSearchButtonActionPerformed
+        handleAppointmentSearch();
+    }//GEN-LAST:event_appointmentSearchButtonActionPerformed
+
+    private void showAllAppointmentsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_showAllAppointmentsButtonActionPerformed
+        loadAppointments();
+    }//GEN-LAST:event_showAllAppointmentsButtonActionPerformed
+
+    private void billSearchButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_billSearchButtonActionPerformed
+        handleBillSearch();
+    }//GEN-LAST:event_billSearchButtonActionPerformed
+
+    private void showAllBillsButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_showAllBillsButtonActionPerformed
+        loadAllInvoices();
+    }//GEN-LAST:event_showAllBillsButtonActionPerformed
+
+    private void viewInvoiceButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_viewInvoiceButtonActionPerformed
+        handleViewInvoice();
+    }//GEN-LAST:event_viewInvoiceButtonActionPerformed
+
+    private void treatmentSearchButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_treatmentSearchButtonActionPerformed
+    String keyword = treatmentSearchField.getText().trim();
+        if (keyword.isEmpty()) {
+            loadViewTreatments(null);
+        } else {
+            loadViewTreatments(keyword);
+        }
+    }//GEN-LAST:event_treatmentSearchButtonActionPerformed
+
+    private void treatmentShowAllButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_treatmentShowAllButtonActionPerformed
+    loadViewTreatments(null);
+    }//GEN-LAST:event_treatmentShowAllButtonActionPerformed
+
+    private void treatmentSearchFieldActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_treatmentSearchFieldActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_treatmentSearchFieldActionPerformed
+
+private void loadDentists(String keyword) {
         try {
             List<Dentist> dentists = (keyword == null)
                     ? dentistController.getAllDentists()
@@ -460,9 +699,11 @@ private void setupTableColumns() {
             model.setRowCount(0);
 
             for (Dentist d : dentists) {
+                String availability = dentistController.getFormattedAvailability(d.getDentistId());
+
                 model.addRow(new Object[]{
                         d.getDentistId(), d.getFullName(), d.getSpecialization(),
-                        d.getContactNumber(), d.getStatus()
+                        d.getContactNumber(), d.getStatus(), availability
                 });
             }
         } catch (Exception e) {
@@ -562,9 +803,9 @@ private void setupTableColumns() {
 
             for (Appointment a : appointments) {
                 model.addRow(new Object[]{
-                        a.getFormattedAppointmentNumber(), a.getPatientName(),
-                        a.getDentistName(), a.getTreatmentName(),
-                        a.getAppointmentDate(), a.getAppointmentTime(), a.getStatus()
+                    a.getFormattedAppointmentNumber(), a.getPatientName(),
+                    a.getDentistName(), a.getTreatmentName(),
+                    a.getAppointmentDate(), a.getAppointmentTime(), a.getStatus()
                 });
             }
         } catch (Exception e) {
@@ -588,7 +829,9 @@ private void setupTableColumns() {
 
     private void handleUpdateStatus() {
         Integer appointmentId = getSelectedAppointmentId();
-        if (appointmentId == null) return;
+        if (appointmentId == null) {
+            return;
+        }
 
         int selectedRow = appointmentTable.getSelectedRow();
         String currentStatus = (String) appointmentTable.getModel().getValueAt(selectedRow, 6);
@@ -608,7 +851,9 @@ private void setupTableColumns() {
 
     private void handleDeleteAppointment() {
         Integer appointmentId = getSelectedAppointmentId();
-        if (appointmentId == null) return;
+        if (appointmentId == null) {
+            return;
+        }
 
         int confirm = javax.swing.JOptionPane.showConfirmDialog(this,
                 "Are you sure you want to delete this appointment?",
@@ -627,7 +872,9 @@ private void setupTableColumns() {
 
 private void handlePrintBill() {
         Integer appointmentId = getSelectedAppointmentId();
-        if (appointmentId == null) return;
+        if (appointmentId == null) {
+            return;
+        }
 
         int selectedRow = appointmentTable.getSelectedRow();
         String currentStatus = (String) appointmentTable.getModel().getValueAt(selectedRow, 6);
@@ -640,18 +887,9 @@ private void handlePrintBill() {
         }
 
         try {
-            var bill = billController.generateBill(appointmentId, loggedInUser.getUserId());
-
-            javax.swing.JOptionPane.showMessageDialog(this,
-                    """
-                    Bill Generated!
-                    
-                    Patient: """ + bill.getPatientName() + "\n" +
-                    "Dentist: " + bill.getDentistName() + "\n" +
-                    "Treatment: " + bill.getTreatmentName() + "\n" +
-                    "Total Amount: Rs. " + bill.getTotalAmount(),
-                    "Bill Generated", javax.swing.JOptionPane.INFORMATION_MESSAGE);
-
+            Bill bill = billController.generateBill(appointmentId, loggedInUser.getUserId());
+            InvoiceView invoiceView = new InvoiceView(bill);
+            invoiceView.setVisible(true);
         } catch (Exception e) {
             javax.swing.JOptionPane.showMessageDialog(this, e.getMessage(),
                     "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
@@ -699,12 +937,150 @@ private void handlePrintBill() {
         }
     }
 
+    private void loadAllInvoices() {
+        try {
+            List<Bill> bills = billController.getAllBills();
+            populateInvoiceTable(bills);
+        } catch (Exception e) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Failed to load invoices: " + e.getMessage(),
+                    "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
+    }
 
+    private void handleBillSearch() {
+        String text = billSearchField.getText().trim();
+
+        if (text.isEmpty()) {
+            loadAllInvoices();
+            return;
+        }
+
+        try {
+            int billId = Integer.parseInt(text);
+            Bill bill = billController.getBillById(billId);
+
+            List<Bill> singleResult = new java.util.ArrayList<>();
+            singleResult.add(bill);
+            populateInvoiceTable(singleResult);
+
+        } catch (NumberFormatException nfe) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Please enter a valid numeric Bill ID.",
+                    "Invalid Input", javax.swing.JOptionPane.WARNING_MESSAGE);
+        } catch (Exception e) {
+            javax.swing.JOptionPane.showMessageDialog(this, e.getMessage(),
+                    "Not Found", javax.swing.JOptionPane.WARNING_MESSAGE);
+            DefaultTableModel model = (DefaultTableModel) invoiceTable.getModel();
+            model.setRowCount(0);
+        }
+    }
+
+    private void populateInvoiceTable(List<Bill> bills) {
+        DefaultTableModel model = (DefaultTableModel) invoiceTable.getModel();
+        model.setRowCount(0);
+
+        for (Bill b : bills) {
+            model.addRow(new Object[]{
+                b.getBillId(),
+                "APT-" + String.format("%06d", b.getAppointmentId()),
+                b.getPatientName(),
+                b.getDentistName(),
+                b.getTreatmentName(),
+                "Rs. " + b.getTotalAmount()
+            });
+        }
+    }
+
+    private void handleViewInvoice() {
+        int selectedRow = invoiceTable.getSelectedRow();
+        if (selectedRow == -1) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Please select an invoice from the table.",
+                    "No Selection", javax.swing.JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int billId = (int) invoiceTable.getModel().getValueAt(selectedRow, 0);
+
+        try {
+            Bill bill = billController.getBillById(billId);
+            InvoiceView invoiceView = new InvoiceView(bill);
+            invoiceView.setVisible(true);
+        } catch (Exception e) {
+            javax.swing.JOptionPane.showMessageDialog(this, e.getMessage(),
+                    "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void handleAppointmentSearch() {
+        String text = appointmentSearchField.getText().trim();
+
+        if (text.isEmpty()) {
+            loadAppointments();
+            return;
+        }
+
+        try {
+            int appointmentId = Integer.parseInt(text);
+            Appointment appt = appointmentController.getAppointmentById(appointmentId);
+
+            DefaultTableModel model = (DefaultTableModel) appointmentTable.getModel();
+            model.setRowCount(0);
+
+            if (appt != null) {
+                model.addRow(new Object[]{
+                    appt.getFormattedAppointmentNumber(), appt.getPatientName(),
+                    appt.getDentistName(), appt.getTreatmentName(),
+                    appt.getAppointmentDate(), appt.getAppointmentTime(), appt.getStatus()
+                });
+            } else {
+                javax.swing.JOptionPane.showMessageDialog(this,
+                        "No appointment found with ID " + appointmentId,
+                        "Not Found", javax.swing.JOptionPane.WARNING_MESSAGE);
+            }
+
+        } catch (NumberFormatException nfe) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Please enter a valid numeric Appointment ID.",
+                    "Invalid Input", javax.swing.JOptionPane.WARNING_MESSAGE);
+        } catch (Exception e) {
+            javax.swing.JOptionPane.showMessageDialog(this, e.getMessage(),
+                    "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void loadViewTreatments(String keyword) {
+        try {
+            List<Treatment> treatments = (keyword == null)
+                    ? treatmentController.getAllTreatments()
+                    : treatmentController.searchTreatments(keyword);
+
+            DefaultTableModel model = (DefaultTableModel) viewTreatmentTable.getModel();
+            model.setRowCount(0);
+
+            for (Treatment t : treatments) {
+                model.addRow(new Object[]{
+                        t.getTreatmentName(),
+                        "Rs. " + t.getConsultationFee(),
+                        "Rs. " + t.getTreatmentFee()
+                });
+            }
+        } catch (Exception e) {
+            javax.swing.JOptionPane.showMessageDialog(this,
+                    "Failed to load treatments: " + e.getMessage(),
+                    "Error", javax.swing.JOptionPane.ERROR_MESSAGE);
+        }
+    }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JScrollPane JScrollPane2;
     private javax.swing.JTextField appointmentDateField;
+    private javax.swing.JButton appointmentSearchButton;
+    private javax.swing.JTextField appointmentSearchField;
     private javax.swing.JTable appointmentTable;
     private javax.swing.JTextField appointmentTimeField;
+    private javax.swing.JButton billSearchButton;
+    private javax.swing.JTextField billSearchField;
     private javax.swing.JButton confirmAppointmentButton;
     private javax.swing.JTextField contactNumberField;
     private javax.swing.JButton deleteAppointmentButton;
@@ -714,8 +1090,12 @@ private void handlePrintBill() {
     private javax.swing.JTable dentistTable;
     private javax.swing.JLabel formMessageLabel;
     private javax.swing.JButton helpButton;
+    private javax.swing.JTable invoiceTable;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
+    private javax.swing.JLabel jLabel11;
+    private javax.swing.JLabel jLabel12;
+    private javax.swing.JLabel jLabel13;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
@@ -728,14 +1108,25 @@ private void handlePrintBill() {
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JPanel jPanel4;
+    private javax.swing.JPanel jPanel5;
+    private javax.swing.JPanel jPanel6;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JButton logoutButton;
     private javax.swing.JTabbedPane mainTabbedPane;
     private javax.swing.JTextField patientAddressField;
     private javax.swing.JTextField patientNameField;
     private javax.swing.JButton printBillButton;
+    private javax.swing.JButton showAllAppointmentsButton;
+    private javax.swing.JButton showAllBillsButton;
     private javax.swing.JComboBox<String> statusChangeDropdown;
     private javax.swing.JComboBox<Treatment> treatmentDropdown;
+    private javax.swing.JButton treatmentSearchButton;
+    private javax.swing.JTextField treatmentSearchField;
+    private javax.swing.JButton treatmentShowAllButton;
     private javax.swing.JButton updateStatusButton;
+    private javax.swing.JButton viewInvoiceButton;
+    private javax.swing.JTable viewTreatmentTable;
     // End of variables declaration//GEN-END:variables
 }

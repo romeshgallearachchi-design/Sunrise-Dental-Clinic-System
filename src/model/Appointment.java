@@ -150,4 +150,14 @@ public class Appointment {
     public String toString() {
         return getFormattedAppointmentNumber() + " - " + patientName;
     }
+    
+    private String registeredByName;
+
+    public String getRegisteredByName() {
+        return registeredByName;
+    }
+
+    public void setRegisteredByName(String registeredByName) {
+        this.registeredByName = registeredByName;
+    }
 }

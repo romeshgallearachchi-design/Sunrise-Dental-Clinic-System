@@ -79,10 +79,10 @@ public class LoginForm extends javax.swing.JFrame {
                                 .addComponent(loginButton)
                                 .addGap(0, 0, Short.MAX_VALUE)))))
                 .addGap(298, 298, 298))
-            .addGroup(layout.createSequentialGroup()
-                .addGap(280, 280, 280)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(messageLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 289, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(279, 279, 279))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -179,7 +179,7 @@ private void handleLogin(ActionEvent e) {
 
         if (user.getRole().equals("ADMIN")) {
             javax.swing.JOptionPane.showMessageDialog(this, "Admin Login Successful");
-          //  new AdminDashboard(user).setVisible(true);
+            new AdminDashboard(user).setVisible(true);
         } else if (user.getRole().equals("RECEPTIONIST")) {
             javax.swing.JOptionPane.showMessageDialog(this, "Receptionist Login Successful");
             new ReceptionistDashboard(user).setVisible(true);

@@ -64,4 +64,37 @@ public class UserController {
             throw new Exception("Failed to load receptionists: " + e.getMessage(), e);
         }
     }
+    
+    public List<User> getAllUsers() throws Exception {
+        try {
+            return userDAO.getAllUsers();
+        } catch (SQLException e) {
+            throw new Exception("Failed to load users: " + e.getMessage(), e);
+        }
+    }
+
+    public List<User> searchReceptionists(String keyword) throws Exception {
+        try {
+            return userDAO.searchReceptionists(keyword);
+        } catch (SQLException e) {
+            throw new Exception("Search failed: " + e.getMessage(), e);
+        }
+    }
+
+    public boolean updateUser(User user) throws Exception {
+        try {
+            return userDAO.updateUser(user);
+        } catch (SQLException e) {
+            throw new Exception("Failed to update user: " + e.getMessage(), e);
+        }
+    }
+
+    public boolean deleteUser(int userId) throws Exception {
+        try {
+            return userDAO.deleteUser(userId);
+        } catch (SQLException e) {
+            throw new Exception("Cannot delete this account - it has existing records (appointments/bills). " +
+                    "Consider deactivating the account instead.", e);
+        }
+    }
 }

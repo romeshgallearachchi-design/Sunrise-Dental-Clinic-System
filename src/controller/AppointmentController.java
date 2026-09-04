@@ -70,10 +70,14 @@ public class AppointmentController {
         }
     }
 
-    public boolean deleteAppointment(int appointmentId) throws Exception {
+public boolean deleteAppointment(int appointmentId) throws Exception {
         try {
             return appointmentDAO.deleteAppointment(appointmentId);
         } catch (SQLException e) {
+            if (e.getMessage().toLowerCase().contains("foreign key")) {
+                throw new Exception("Cannot delete this appointment because an invoice already exists for it. " +
+                        "Delete the invoice first, then try again.", e);
+            }
             throw new Exception("Failed to delete appointment: " + e.getMessage(), e);
         }
     }
@@ -105,4 +109,5 @@ public class AppointmentController {
             throw new Exception("Failed to calculate total: " + e.getMessage(), e);
         }
     }
+
 }

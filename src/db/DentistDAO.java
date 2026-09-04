@@ -168,4 +168,28 @@ public class DentistDAO {
         }
         return d;
     }
+    
+    public boolean deleteDentist(int dentistId) throws SQLException {
+        String sql = "DELETE FROM dentists WHERE dentist_id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, dentistId);
+            return stmt.executeUpdate() > 0;
+        }
+    }
+    
+    public boolean deleteAvailabilityByDentist(int dentistId) throws SQLException {
+        String sql = "DELETE FROM dentist_availability WHERE dentist_id = ?";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+            stmt.setInt(1, dentistId);
+            stmt.executeUpdate();
+            return true;
+        }
+    }
+    
 }

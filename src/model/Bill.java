@@ -131,4 +131,14 @@ public class Bill {
     public void setTreatmentFee(double treatmentFee) {
         this.treatmentFee = treatmentFee;
     }
+    
+    private String generatedByName;
+
+    public String getGeneratedByName() {
+        return generatedByName;
+    }
+
+    public void setGeneratedByName(String generatedByName) {
+        this.generatedByName = generatedByName;
+    }
 }

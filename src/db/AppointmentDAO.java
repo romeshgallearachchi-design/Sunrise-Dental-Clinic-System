@@ -83,12 +83,13 @@ public class AppointmentDAO {
         }
     }
 
-    public List<Appointment> getAllAppointments() throws SQLException {
+public List<Appointment> getAllAppointments() throws SQLException {
         List<Appointment> list = new ArrayList<>();
-        String sql = "SELECT a.*, d.full_name AS dentist_name, t.treatment_name " +
+        String sql = "SELECT a.*, d.full_name AS dentist_name, t.treatment_name, u.full_name AS registered_by_name " +
                      "FROM appointments a " +
                      "JOIN dentists d ON a.dentist_id = d.dentist_id " +
                      "JOIN treatments t ON a.treatment_id = t.treatment_id " +
+                     "JOIN users u ON a.registered_by = u.user_id " +
                      "ORDER BY a.appointment_date DESC, a.appointment_time DESC";
 
         try (Connection conn = DBConnection.getConnection();
@@ -102,11 +103,12 @@ public class AppointmentDAO {
         return list;
     }
 
-    public Appointment getAppointmentById(int appointmentId) throws SQLException {
-        String sql = "SELECT a.*, d.full_name AS dentist_name, t.treatment_name " +
+public Appointment getAppointmentById(int appointmentId) throws SQLException {
+        String sql = "SELECT a.*, d.full_name AS dentist_name, t.treatment_name, u.full_name AS registered_by_name " +
                      "FROM appointments a " +
                      "JOIN dentists d ON a.dentist_id = d.dentist_id " +
                      "JOIN treatments t ON a.treatment_id = t.treatment_id " +
+                     "JOIN users u ON a.registered_by = u.user_id " +
                      "WHERE a.appointment_id = ?";
 
         try (Connection conn = DBConnection.getConnection();
@@ -137,6 +139,7 @@ public class AppointmentDAO {
         a.setRegisteredBy(rs.getInt("registered_by"));
         a.setDentistName(rs.getString("dentist_name"));
         a.setTreatmentName(rs.getString("treatment_name"));
+        a.setRegisteredByName(rs.getString("registered_by_name"));
         if (rs.getTimestamp("created_date") != null) {
             a.setCreatedDate(rs.getTimestamp("created_date").toLocalDateTime());
         }
