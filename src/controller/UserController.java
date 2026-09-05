@@ -18,7 +18,7 @@ public class UserController {
             User user = userDAO.login(username, password);
 
             if (user == null) {
-                throw new Exception("Invalid username or password.");
+                throw new Exception("                 Invalid username or password.");
             }
 
             if (user.getStatus().equals("INACTIVE")) {

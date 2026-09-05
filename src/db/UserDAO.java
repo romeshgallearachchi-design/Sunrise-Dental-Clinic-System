@@ -44,8 +44,8 @@ public class UserDAO {
         }
     }
 
-    public boolean updateUser(User user) throws SQLException {
-        String sql = "UPDATE users SET full_name = ?, contact_number = ?, status = ? WHERE user_id = ?";
+public boolean updateUser(User user) throws SQLException {
+        String sql = "UPDATE users SET full_name = ?, contact_number = ?, status = ?, password = ? WHERE user_id = ?";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -53,7 +53,8 @@ public class UserDAO {
             stmt.setString(1, user.getFullName());
             stmt.setString(2, user.getContactNumber());
             stmt.setString(3, user.getStatus());
-            stmt.setInt(4, user.getUserId());
+            stmt.setString(4, user.getPassword());
+            stmt.setInt(5, user.getUserId());
 
             return stmt.executeUpdate() > 0;
         }
